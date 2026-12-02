@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>위대한 만남 · 관람객 읽기자료</title>
+<!-- 인쇄용 원본. wsc/tools/make_reading.js가 이 파일을 A4 PDF(wsc-reading.pdf)로 만든다. -->
+<style>
+  /* 배치: A4 세로 한 장 = 연구실 하나. 위 남색 띠(연구실·미션) → 과학자 소개 → 이야기 → 과학 돋보기 → 관찰 미션 → 아래 QR 칸 */
+  :root {
+    --navy: #0f1b3d;
+    --navy-2: #1c2a55;
+    --paper: #ffffff;
+    --ink: #1a2138;
+    --muted: #5a6480;
+    --line: #d8dde8;
+    --gold: #c8912a;
+    --gold-soft: #f7efdc;
+    --red: #b3263a;
+    --sky: #eef2fa;
+    --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --serif: "Noto Serif KR", "AppleMyungjo", "Batang", serif;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #8a8f9c; }
+  body { font-family: var(--sans); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; word-break: keep-all; }
+  .page {
+    width: 210mm; height: 297mm; margin: 10mm auto; background: var(--paper); position: relative; overflow: hidden;
+    display: flex; flex-direction: column; break-after: page;
+  }
+  @media print { html, body { background: none; } .page { margin: 0; } }
+
+  /* 머리 띠 */
+  .band { background: var(--navy); color: #f4f1e6; padding: 11mm 14mm 9mm; display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: end; }
+  .eyebrow { margin: 0 0 2.5mm; font-size: 8.5pt; letter-spacing: 0.22em; font-weight: 700; color: var(--gold); }
+  .band h1 { margin: 0; font-family: var(--serif); font-weight: 900; font-size: 27pt; line-height: 1.15; }
+  .band .mission { margin: 2.5mm 0 0; font-size: 13pt; font-weight: 500; color: #d7dbea; }
+  .slot { text-align: center; }
+  .slot b { display: grid; place-items: center; width: 22mm; height: 27mm; border-radius: 3.5mm; background: var(--navy-2); color: #6b78a6; font-size: 30pt; font-weight: 900; font-family: var(--sans); box-shadow: inset 0 0 0 0.4mm rgba(255,255,255,0.12); }
+  .slot small { display: block; margin-top: 1.5mm; font-size: 7.5pt; color: #b9c0d8; letter-spacing: 0.05em; }
+
+  .body { padding: 7mm 14mm 0; display: flex; flex-direction: column; gap: 4.5mm; flex: 1; min-height: 0; }
+  .body > * { flex-shrink: 0; }
+
+  /* 과학자 소개 */
+  .profile { display: grid; grid-template-columns: 19mm 1fr; gap: 5mm; align-items: center; padding-bottom: 5mm; border-bottom: 0.3mm solid var(--line); }
+  .mono { width: 19mm; height: 19mm; border-radius: 50%; display: grid; place-items: center; background: var(--gold-soft); color: var(--gold); font-family: var(--serif); font-weight: 900; font-size: 20pt; border: 0.6mm solid var(--gold); }
+  .profile h2 { margin: 0; font-family: var(--serif); font-size: 17pt; font-weight: 700; }
+  .profile h2 span { font-family: var(--sans); font-size: 9.5pt; font-weight: 500; color: var(--muted); margin-left: 2mm; }
+  .profile p { margin: 1mm 0 0; font-size: 10.5pt; color: var(--muted); }
+
+  h3 { margin: 0 0 2mm; font-size: 11pt; font-weight: 800; color: var(--red); letter-spacing: 0.02em; display: flex; align-items: center; gap: 2mm; }
+  h3::before { content: ""; width: 2.2mm; height: 2.2mm; border-radius: 50%; background: currentColor; }
+  .story p, .science p { margin: 0 0 1.8mm; font-size: 10.4pt; line-height: 1.68; }
+  .story p:last-child, .science p:last-child { margin-bottom: 0; }
+  .story { font-family: var(--serif); }
+  .story p { font-size: 10.6pt; }
+  .science { background: var(--sky); border-radius: 3mm; padding: 4.5mm 5mm; }
+  .science h3 { color: var(--navy); }
+  .science strong { color: var(--navy); background: linear-gradient(transparent 62%, var(--gold-soft) 62%); }
+  .watch { border: 0.5mm dashed var(--gold); border-radius: 3mm; padding: 3.5mm 5mm; }
+  .watch h3 { color: var(--gold); }
+  .watch p { margin: 0; font-size: 10.3pt; line-height: 1.65; }
+
+  /* 아래 QR 칸 */
+  .foot { margin-top: auto; display: grid; grid-template-columns: 1fr 44mm; gap: 6mm; align-items: center; padding: 6mm 14mm 9mm; border-top: 0.6mm solid var(--navy); background: var(--gold-soft); }
+  .foot .label { margin: 0 0 1.5mm; font-size: 8.5pt; font-weight: 800; letter-spacing: 0.15em; color: var(--red); }
+  .foot .q { margin: 0 0 3mm; font-family: var(--serif); font-weight: 700; font-size: 14pt; line-height: 1.4; }
+  .foot ol { margin: 0; padding-left: 5mm; font-size: 9.3pt; line-height: 1.6; color: var(--ink); }
+  .qr { text-align: center; }
+  .qr img { display: block; width: 44mm; height: 44mm; border: 1.2mm solid var(--navy); border-radius: 2.5mm; background: #fff; }
+  .qr small { display: block; margin-top: 1.5mm; font-size: 7.5pt; color: var(--muted); }
+
+  /* 본부 페이지 */
+  .prologue p { margin: 0 0 1.8mm; font-family: var(--serif); font-size: 10.6pt; line-height: 1.7; }
+  .cast { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm; margin: 0; padding: 0; list-style: none; }
+  .cast li { border: 0.3mm solid var(--line); border-radius: 3mm; padding: 3mm 2.5mm; text-align: center; display: grid; gap: 1mm; align-content: start; }
+  .cast .mono { width: 13mm; height: 13mm; font-size: 13pt; margin: 0 auto 1mm; border-width: 0.5mm; }
+  .cast b { font-size: 10pt; }
+  .cast span { font-size: 7.8pt; color: var(--muted); line-height: 1.4; }
+  .steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 2mm; counter-reset: s; }
+  .steps li { display: grid; grid-template-columns: 7mm 1fr; gap: 3mm; align-items: start; font-size: 10.2pt; line-height: 1.55; counter-increment: s; }
+  .steps li::before { content: counter(s); width: 7mm; height: 7mm; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 9.5pt; }
+  .code-row { display: flex; gap: 2mm; justify-content: center; }
+  .code-row b { width: 11mm; height: 13.5mm; display: grid; place-items: center; border-radius: 2mm; background: var(--navy-2); color: #6b78a6; font-weight: 900; font-size: 15pt; }
+</style>
+</head>
+<body>
+
+<!-- ========== 0. 미션 본부 ========== -->
+<section class="page" id="start">
+  <div class="band">
+    <div>
+      <p class="eyebrow">WORLD SCIENCE CONGRESS 2026</p>
+      <h1>위대한 만남</h1>
+      <p class="mission">사라진 시크릿 코드를 찾아 세계과학회의 입장코드를 완성하라!</p>
+    </div>
+    <div class="slot"><div class="code-row"><b>?</b><b>?</b><b>?</b><b>?</b><b>?</b></div><small>입장코드 다섯 글자</small></div>
+  </div>
+  <div class="body">
+    <div class="prologue">
+      <h3>프롤로그</h3>
+      <p>2026년 크리스마스, 세계 최고의 과학자 다섯 명이 국립중앙과학관에 모였습니다. 장영실, 요하네스 케플러, 아이작 뉴턴, 마리 퀴리, 캐서린 존슨.</p>
+      <p>그런데 세계과학회의가 시작되기 직전, 과학의 핵심 원리를 담은 다섯 개의 시크릿 코드가 사라졌습니다. 과학자들은 각자의 연구실로 흩어졌고, 여러분은 이제 과학자의 조교가 되어 비밀 코드를 찾아야 합니다.</p>
+      <p>다섯 개의 코드를 모두 모으면 WORLD SCIENCE CONGRESS 본부의 최종 잠금장치가 열리고, 다섯 과학자의 위대한 만남이 이루어집니다.</p>
+    </div>
+    <div>
+      <h3>다섯 과학자의 연구실</h3>
+      <ul class="cast">
+        <li><span class="mono">장</span><b>장영실</b><span>조선 · 15세기</span><span>앙부일구 전시품 앞</span></li>
+        <li><span class="mono">케</span><b>요하네스 케플러</b><span>독일 · 1571–1630</span><span>케플러 연구실</span></li>
+        <li><span class="mono">뉴</span><b>아이작 뉴턴</b><span>영국 · 1643–1727</span><span>피직스랩 프리즘 전시품 앞</span></li>
+        <li><span class="mono">퀴</span><b>마리 퀴리</b><span>폴란드·프랑스 · 1867–1934</span><span>원자력 방사선 안전체험관 앞</span></li>
+        <li><span class="mono">존</span><b>캐서린 존슨</b><span>미국 · 1918–2020</span><span>인공위성·로켓·우주선 궤도 전시품 앞</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>미션 방법</h3>
+      <ol class="steps">
+        <li><span>아래 QR을 휴대폰 카메라로 찍어 미션 본부를 엽니다.</span></li>
+        <li><span>다섯 연구실을 원하는 순서로 찾아가 읽기자료를 읽고 QR을 찍어요. 미션 화면 맨 아래 <b>카메라 켜기</b>를 눌러도 돼요.</span></li>
+        <li><span>문제를 맞히면 시크릿 코드 한 글자를 받아요. 틀려도 바로 다시 풀 수 있어요.</span></li>
+        <li><span>안내데스크에서 모은 코드를 보여 주면 기념품을 받아요. 처음부터 끝까지 같은 휴대폰·같은 브라우저로 참여해 주세요.</span></li>
+      </ol>
+    </div>
+  </div>
+  <div class="foot">
+    <div>
+      <p class="label">MISSION START</p>
+      <p class="q">QR을 찍고 5곳의 연구실에서 코드를 모아 세계과학회의 입장코드를 완성하세요</p>
+      <ol><li>코드 1개 이상: 참가 기념 달력</li><li>입장코드 다섯 글자 완성: 랜덤 선물 뽑기 기회</li></ol>
+    </div>
+    <div class="qr"><img src="../print/qr/start.png" alt="미션 본부 QR"><small>미션 본부</small></div>
+  </div>
+</section>
+
+<!-- ========== 1. 장영실 ========== -->
+<section class="page" id="jang">
+  <div class="band">
+    <div>
+      <p class="eyebrow">JANG YEONG-SIL LAB · 앙부일구</p>
+      <h1>장영실 연구실</h1>
+      <p class="mission">앙부일구 「그림자의 비밀」을 밝혀라</p>
+    </div>
+    <div class="slot"><b>?</b><small>시크릿 코드</small></div>
+  </div>
+  <div class="body">
+    <div class="profile">
+      <span class="mono">장</span>
+      <div><h2>장영실<span>조선 · 15세기 세종 때</span></h2>
+      <p>관청의 노비로 태어났지만 뛰어난 솜씨를 인정받아 세종의 과학 사업을 이끈 기술자</p></div>
+    </div>
+    <div class="story">
+      <h3>연구실 이야기</h3>
+      <p>1434년, 조선의 도읍 한양. 세종 임금은 백성 누구나 지금이 몇 시인지 알 수 있기를 바랐습니다. 장영실과 학자들이 만든 해시계 앙부일구는 사람이 많이 오가는 거리와 종묘 앞에 놓였고, 글을 모르는 사람도 볼 수 있도록 시각을 열두 띠 동물 그림으로 나타냈다고 전해집니다.</p>
+      <p>그런데 오늘, 장영실 연구실의 앙부일구에서 「그림자의 비밀」을 적은 기록이 사라졌습니다. 조교 여러분, 그림자를 관찰해 비밀을 되찾아 주세요!</p>
+    </div>
+    <div class="science">
+      <h3>과학 돋보기 · 그림자는 왜 움직일까?</h3>
+      <p>앙부일구(仰釜日晷)는 ‘하늘을 우러러보는 가마솥 모양의 해시계’라는 뜻이에요. 오목한 솥 안에는 <strong>영침</strong>이라는 바늘이 북쪽 하늘을 향해 비스듬히 꽂혀 있고, 해가 비치면 영침의 그림자가 솥 안쪽 눈금 위에 떨어집니다. 세로줄은 <strong>시각</strong>을, 가로줄 13개는 <strong>절기</strong>(계절)를 알려 줘요.</p>
+      <p>해는 아침에 동쪽에서 떠서 저녁에 서쪽으로 지는 것처럼 보여요. 하지만 사실 해가 하늘을 도는 것이 아니라, 우리가 서 있는 <strong>지구가 하루에 한 바퀴씩 스스로 돌기(자전) 때문</strong>이에요. 해가 보이는 방향이 바뀌니 그림자의 방향과 위치도 함께 바뀌지요. 계절마다 해가 뜨는 높이가 달라서, 그림자 끝이 닿는 가로줄도 달라진답니다.</p>
+    </div>
+    <div class="watch">
+      <h3>관찰 미션</h3>
+      <p>솥 안쪽의 세로줄과 가로줄을 찾아보세요. 영침은 어느 쪽 하늘을 가리키고 있나요? 해가 서쪽으로 갈수록 그림자는 어느 쪽으로 움직일지 손가락으로 따라가 보세요.</p>
+    </div>
+  </div>
+  <div class="foot">
+    <div>
+      <p class="label">오늘의 문제</p>
+      <p class="q">그림자의 방향과 위치가 달라지는 이유는?</p>
+      <ol><li>QR을 찍으면 문제와 보기가 나와요.</li><li>정답을 맞히면 시크릿 코드 한 글자를 받아요.</li></ol>
+    </div>
+    <div class="qr"><img src="../print/qr/jang.png" alt="장영실 연구실 QR"><small>장영실 연구실</small></div>
+  </div>
+</section>
+
+<!-- ========== 2. 케플러 ========== -->
+<section class="page" id="kepler">
+  <div class="band">
+    <div>
+      <p class="eyebrow">KEPLER LAB</p>
+      <h1>케플러 연구실</h1>
+      <p class="mission">행성의 진짜 길을 찾아라</p>
+    </div>
+    <div class="slot"><b>?</b><small>시크릿 코드</small></div>
+  </div>
+  <div class="body">
+    <div class="profile">
+      <span class="mono">케</span>
+      <div><h2>요하네스 케플러<span>독일 · 1571–1630</span></h2>
+      <p>행성이 태양 주위를 도는 규칙을 처음으로 정확히 밝혀낸 천문학자</p></div>
+    </div>
+    <div class="story">
+      <h3>연구실 이야기</h3>
+      <p>케플러는 스승 티코 브라헤가 20년 넘게 맨눈으로 하늘을 관측해 남긴 방대한 기록을 물려받았습니다. 그중 화성의 위치 기록은 아무리 계산해도 원 모양 궤도에 딱 들어맞지 않았어요. 차이는 보름달 지름의 4분의 1쯤 되는 아주 작은 각도였지만, 케플러는 스승의 정확한 관측을 믿고 몇 년 동안 계산을 거듭했습니다.</p>
+      <p>그런데 오늘, 케플러의 연구 기록에서 행성의 궤도 정보가 사라졌습니다. 태양 주위를 도는 행성의 진짜 길을 찾아 주세요!</p>
+    </div>
+    <div class="science">
+      <h3>과학 돋보기 · 원일까, 아닐까?</h3>
+      <p>케플러보다 앞선 사람들은 하늘의 천체가 ‘가장 완벽한 모양’인 원을 따라 돈다고 믿었어요. 케플러는 1609년 책 『새로운 천문학』에서, 화성은 원이 아니라 <strong>조금 길쭉한 원, 곧 타원</strong>을 따라 돈다고 발표했습니다.</p>
+      <p>타원 안에는 <strong>초점</strong>이라는 특별한 점 두 개가 있는데, 태양은 그중 한 초점에 있어요(케플러 제1법칙). 그래서 행성은 태양에 가까워졌다 멀어졌다 하며, 태양에 가까울 때는 더 빨리 움직입니다(제2법칙). 지구도 마찬가지로 타원 궤도를 돌고 있어요.</p>
+    </div>
+    <div class="watch">
+      <h3>관찰 미션 · 타원 그리기</h3>
+      <p>종이에 핀 두 개를 꽂고, 실로 만든 고리를 핀에 건 다음 연필로 실을 팽팽하게 당기며 한 바퀴 돌려 보세요. 그려진 모양이 타원이고, 두 핀 자리가 초점이에요. 두 핀을 점점 가까이 붙이면 어떤 모양이 될까요?</p>
+    </div>
+  </div>
+  <div class="foot">
+    <div>
+      <p class="label">오늘의 문제</p>
+      <p class="q">케플러가 밝혀낸 행성의 실제 궤도는 무엇인가?</p>
+      <ol><li>QR을 찍으면 문제와 보기가 나와요.</li><li>정답을 맞히면 시크릿 코드 한 글자를 받아요.</li></ol>
+    </div>
+    <div class="qr"><img src="../print/qr/kepler.png" alt="케플러 연구실 QR"><small>케플러 연구실</small></div>
+  </div>
+</section>
+
+<!-- ========== 3. 뉴턴 ========== -->
+<section class="page" id="newton">
+  <div class="band">
+    <div>
+      <p class="eyebrow">NEWTON LAB · 피직스랩 프리즘</p>
+      <h1>뉴턴 연구실</h1>
+      <p class="mission">흰빛(백색광)에 숨은 너는 누구냐?</p>
+    </div>
+    <div class="slot"><b>?</b><small>시크릿 코드</small></div>
+  </div>
+  <div class="body">
+    <div class="profile">
+      <span class="mono">뉴</span>
+      <div><h2>아이작 뉴턴<span>영국 · 1643–1727</span></h2>
+      <p>빛과 색, 그리고 물체를 움직이는 힘의 비밀을 밝힌 과학자</p></div>
+    </div>
+    <div class="story">
+      <h3>연구실 이야기</h3>
+      <p>1660년대 중반, 영국에 전염병이 퍼져 대학이 문을 닫자 젊은 뉴턴은 고향에서 연구에 몰두했습니다. 어두운 방의 창문 덧문에 작은 구멍을 내고, 들어온 햇빛 한 줄기를 유리 프리즘에 통과시켰지요. 맞은편 벽에는 빨강부터 보라까지 무지갯빛 띠가 길게 펼쳐졌습니다.</p>
+      <p>그 시절 사람들은 프리즘이 빛에 색을 ‘입힌다’고 생각했어요. 하지만 뉴턴의 생각은 달랐습니다. 지금 뉴턴의 연구실에 프리즘 하나가 놓여 있어요. 흰빛에 숨은 비밀을 밝혀 주세요!</p>
+    </div>
+    <div class="science">
+      <h3>과학 돋보기 · 색은 어디에서 왔을까?</h3>
+      <p>뉴턴은 갈라진 빛 가운데 한 가지 색만 골라 두 번째 프리즘에 통과시켰어요. 그러자 그 빛은 <strong>더 이상 다른 색으로 갈라지지 않았어요.</strong> 또 갈라진 여러 색을 렌즈로 다시 모으자 <strong>다시 흰빛</strong>이 되었습니다.</p>
+      <p>프리즘이 색을 새로 만드는 것이 아니라, <strong>햇빛 같은 흰빛 속에 여러 색의 빛이 이미 섞여 있었던 것</strong>이에요. 색마다 프리즘을 지날 때 꺾이는 정도가 달라서 나뉘어 보이지요. 빨간빛은 조금, 보랏빛은 많이 꺾여요. 비 온 뒤 무지개도 공기 속 물방울이 프리즘처럼 햇빛을 나눠서 생깁니다.</p>
+    </div>
+    <div class="watch">
+      <h3>관찰 미션</h3>
+      <p>프리즘을 지난 빛의 색 순서를 확인해 보세요. 어느 색이 가장 조금 꺾이고, 어느 색이 가장 많이 꺾이나요?</p>
+    </div>
+  </div>
+  <div class="foot">
+    <div>
+      <p class="label">오늘의 문제</p>
+      <p class="q">뉴턴이 이 실험으로 발견한 사실은 무엇일까?</p>
+      <ol><li>QR을 찍으면 문제와 보기가 나와요.</li><li>정답을 맞히면 시크릿 코드 한 글자를 받아요.</li></ol>
+    </div>
+    <div class="qr"><img src="../print/qr/newton.png" alt="뉴턴 연구실 QR"><small>뉴턴 연구실</small></div>
+  </div>
+</section>
+
+<!-- ========== 4. 마리 퀴리 ========== -->
+<section class="page" id="curie">
+  <div class="band">
+    <div>
+      <p class="eyebrow">CURIE LAB · 원자력 방사선 안전체험관</p>
+      <h1>마리 퀴리 연구실</h1>
+      <p class="mission">보이지 않는 신호를 찾아라</p>
+    </div>
+    <div class="slot"><b>?</b><small>시크릿 코드</small></div>
+  </div>
+  <div class="body">
+    <div class="profile">
+      <span class="mono">퀴</span>
+      <div><h2>마리 퀴리<span>폴란드 출신 프랑스 과학자 · 1867–1934</span></h2>
+      <p>노벨상을 두 번(물리학상·화학상) 받은 최초의 과학자</p></div>
+    </div>
+    <div class="story">
+      <h3>연구실 이야기</h3>
+      <p>1896년, 프랑스의 과학자 베크렐은 우라늄이 눈에 보이지 않는 광선을 낸다는 사실을 발견했습니다. 마리 퀴리는 이 신비한 광선을 연구 주제로 정하고, 아주 약한 전기까지 잴 수 있는 장치로 여러 광물을 하나하나 측정했어요.</p>
+      <p>그러다 우라늄이 들어 있는 광석 ‘피치블렌드’가 이상하게도 우라늄만으로는 설명할 수 없을 만큼 훨씬 강한 신호를 낸다는 것을 알아냈습니다. 지금 마리 퀴리의 연구실에 바로 그 광석이 놓여 있어요. 강한 신호의 정체를 밝혀 주세요!</p>
+    </div>
+    <div class="science">
+      <h3>과학 돋보기 · 숨어 있던 원소</h3>
+      <p>마리 퀴리는 물질이 스스로 이런 광선을 내는 성질에 <strong>방사능</strong>이라는 이름을 붙였어요. 그리고 생각했지요. “우라늄만으로 이렇게 강할 수 없다면, <strong>광석 속에 아직 아무도 모르는 원소가 숨어 있을 거야!</strong>”</p>
+      <p>마리와 남편 피에르는 엄청난 양의 광석을 녹이고 끓이고 걸러 내는 일을 반복한 끝에, 1898년 새로운 원소 두 개를 찾아냈습니다. 조국 폴란드의 이름을 딴 <strong>폴로늄</strong>, 그리고 ‘광선’을 뜻하는 라틴어에서 이름을 딴 <strong>라듐</strong>이에요. 방사선은 눈에 보이지 않지만 몸에 해로울 수 있어서, 오늘날에는 거리를 두고, 머무는 시간을 줄이고, 막아 주는 물질을 써서 안전하게 다룹니다.</p>
+    </div>
+    <div class="watch">
+      <h3>관찰 미션</h3>
+      <p>안전체험관에서 방사선으로부터 몸을 지키는 세 가지 방법(거리·시간·차폐)을 찾아보세요. 방사선을 막아 주는 물질에는 어떤 것들이 있나요?</p>
+    </div>
+  </div>
+  <div class="foot">
+    <div>
+      <p class="label">오늘의 문제</p>
+      <p class="q">마리 퀴리는 보이지 않는 이 강한 신호의 정체를 무엇이라고 생각했을까?</p>
+      <ol><li>QR을 찍으면 문제와 보기가 나와요.</li><li>정답을 맞히면 시크릿 코드 한 글자를 받아요.</li></ol>
+    </div>
+    <div class="qr"><img src="../print/qr/curie.png" alt="마리 퀴리 연구실 QR"><small>마리 퀴리 연구실</small></div>
+  </div>
+</section>
+
+<!-- ========== 5. 캐서린 존슨 ========== -->
+<section class="page" id="johnson">
+  <div class="band">
+    <div>
+      <p class="eyebrow">JOHNSON LAB · 인공위성·로켓·우주선 궤도</p>
+      <h1>캐서린 존슨 연구실</h1>
+      <p class="mission">우주로 가는 길을 찾아라</p>
+    </div>
+    <div class="slot"><b>?</b><small>시크릿 코드</small></div>
+  </div>
+  <div class="body">
+    <div class="profile">
+      <span class="mono">존</span>
+      <div><h2>캐서린 존슨<span>미국 · 1918–2020</span></h2>
+      <p>우주선이 날아갈 길을 계산한 미국 항공우주국(NASA)의 수학자</p></div>
+    </div>
+    <div class="story">
+      <h3>연구실 이야기</h3>
+      <p>캐서린 존슨은 어릴 때부터 계단, 접시, 밤하늘의 별까지 무엇이든 세어 보기를 좋아했습니다. 흑인 여성이라는 이유로 차별받던 시절, 그녀는 실력 하나로 NASA의 계산 전문가가 되었어요. 1962년 존 글렌이 미국인 최초로 지구 궤도를 돌 때, 글렌은 새로 들여온 전자 컴퓨터의 계산을 캐서린이 직접 확인해 줘야 출발하겠다고 했다고 해요.</p>
+      <p>이제 아폴로 11호가 달 탐사를 시작합니다. 암스트롱 선장은 달을 탐사하고 안전하게 지구로 돌아와야 해요. 캐서린 존슨에게 맡겨진 중대한 임무를 확인해 주세요!</p>
+    </div>
+    <div class="science">
+      <h3>과학 돋보기 · 움직이는 과녁 맞히기</h3>
+      <p>우주선은 달을 향해 그냥 똑바로 날아가지 않아요. 달은 한 시간에 약 3,700km나 이동하며 지구 주위를 돌고, 지구도 스스로 돌면서 태양 주위를 돌고 있거든요. 그래서 <strong>우주선이 도착할 그 순간 달이 있을 자리를 미리 계산해</strong> 겨냥해야 합니다.</p>
+      <p>발사 시각과 속도, 방향 가운데 하나만 조금 틀려도 우주선은 달을 지나쳐 버리거나 지구로 돌아오지 못할 수 있어요. 캐서린 존슨은 아폴로 11호가 달에 다녀오는 <strong>정확한 경로를 계산하는 일</strong>에 참여했고, 2015년 미국 대통령 자유훈장을 받았습니다.</p>
+    </div>
+    <div class="watch">
+      <h3>관찰 미션</h3>
+      <p>전시품에서 ‘궤도’라는 낱말을 찾아보세요. 인공위성과 우주선은 어떤 길을 따라 움직이고 있나요? 로켓이 똑바로 위로만 날아가지 않는 까닭도 생각해 보세요.</p>
+    </div>
+  </div>
+  <div class="foot">
+    <div>
+      <p class="label">오늘의 문제</p>
+      <p class="q">우주선이 지구를 떠나 목적지에 도착하려면?</p>
+      <ol><li>QR을 찍으면 문제와 보기가 나와요.</li><li>정답을 맞히면 시크릿 코드 한 글자를 받아요.</li></ol>
+    </div>
+    <div class="qr"><img src="../print/qr/johnson.png" alt="캐서린 존슨 연구실 QR"><small>캐서린 존슨 연구실</small></div>
+  </div>
+</section>
+
+</body>
+</html>
