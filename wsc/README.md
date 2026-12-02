@@ -15,9 +15,11 @@
   `vendor/jsQR.js`(jsQR 1.4.0, Apache-2.0, `vendor/jsQR-LICENSE.txt`)로 읽습니다. 외부 서버에 연결하지 않습니다.
 - 처음 누를 때 카메라 사용을 허용해 달라는 창이 뜹니다. 거절했으면 휴대폰 기본 카메라 앱으로 QR을 찍어도 됩니다.
 
-## 인쇄용 QR
+## 인쇄물 (행사 키비주얼 적용)
 
-`print/` 폴더에 A6 크기(300dpi) 카드가 있습니다. `wsc-qr-cards.pdf`는 6장을 한 파일로 묶은 것입니다.
+키비주얼 그림은 `assets/`에 있습니다(받은 키비주얼에서 제목·과학자 장면을 잘라 냄).
+
+**QR 카드** — `print/` 폴더, A6 크기(300dpi). `wsc-qr-cards.pdf`는 6장을 한 파일로 묶은 것입니다.
 
 | 파일 | 붙일 곳 | 글자 |
 |---|---|---|
@@ -28,18 +30,18 @@
 | `04-curie-A.png` | 원자력 방사선 안전체험관 앞 | A |
 | `05-johnson-T.png` | 인공위성·로켓·우주선 궤도 전시품 앞 | T |
 
-문구나 주소를 바꾸면 다시 만듭니다: `pip install qrcode pillow` 후 `python3 wsc/tools/make_qr.py`
+**관람객 읽기자료** — `reading/wsc-reading.pdf` (A4 6쪽, 원본 `reading/index.html`)
 
-## 관람객 읽기자료
-
-연구실 QR 옆에 함께 붙이는 A4 읽기자료 6장입니다: `reading/wsc-reading.pdf` (원본 `reading/index.html`)
-
-- 1쪽 미션 본부(프롤로그·다섯 과학자·미션 방법·기념품·시작 QR), 2~6쪽 과학자별 연구실
+- 1쪽 미션 본부(키비주얼·프롤로그·다섯 과학자·미션 방법·기념품·시작 QR), 2~6쪽 과학자별 연구실
 - 과학자 페이지: 소개 → 연구실 이야기 → 과학 돋보기(문제를 풀 수 있는 배경지식) → 관찰 미션 → 오늘의 문제 + QR
 - 보기와 정답 번호는 싣지 않았습니다. QR을 찍어야 보기가 나옵니다.
-- 다시 만들기: `@fontsource/noto-sans-kr`, `@fontsource/noto-serif-kr`를 `npm pack`으로 받아 푼 뒤
-  `WSC_FONT_DIRS=<sans 폴더>/package:<serif 폴더>/package node wsc/tools/make_reading.js`
-  (QR 그림 `print/qr/*.png`는 `make_qr.py`가 만듭니다.)
+
+**다시 만들기**
+
+1. QR 그림: `pip install qrcode pillow` 후 `python3 wsc/tools/make_qr.py` → `print/qr/*.png`
+2. 카드·읽기자료: `@fontsource/noto-sans-kr`, `@fontsource/noto-serif-kr`를 `npm pack`으로 받아 푼 뒤
+   `WSC_FONT_DIRS=<sans 폴더>/package:<serif 폴더>/package node wsc/tools/make_reading.js`
+   (원본 `print/cards.html`, `reading/index.html` → PDF·PNG. 종이 밖으로 넘치면 멈추고 알려 줍니다.)
 
 ## 안내데스크 운영
 

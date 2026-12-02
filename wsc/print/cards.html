@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>위대한 만남 · QR 카드</title>
+<!-- 인쇄용 QR 카드 원본(A6). wsc/tools/make_print.js가 카드별 PNG(300dpi)와 묶음 PDF를 만든다. -->
+<style>
+  /* 배치: 위 키비주얼 제목 띠 → 보랏빛 연구실 띠 → 흰 바탕에 미션 제목·QR·위치 안내 */
+  :root {
+    --night: #2b1a5c;
+    --ink: #231a3d;
+    --muted: #6a5f85;
+    --gold: #c8912a;
+    --gold-hi: #f6d68a;
+    --red: #b0233a;
+    --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --serif: "Noto Serif KR", "AppleMyungjo", "Batang", serif;
+  }
+  @page { size: 105mm 148mm; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #888; }
+  body { font-family: var(--sans); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; word-break: keep-all; }
+  .card { width: 105mm; height: 148mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; break-after: page; }
+  @media print { html, body { background: none; } }
+  .kv { display: block; width: 100%; height: 29mm; object-fit: cover; object-position: 50% 45%; }
+  .strip {
+    position: relative; isolation: isolate; text-align: center; color: #f7f0ff; padding: 3.2mm 6mm 3.6mm;
+    background: radial-gradient(90% 120% at 80% 0%, rgba(214,140,220,0.45), transparent 60%), linear-gradient(180deg, #2b1a5c, #45286f);
+    border-bottom: 0.8mm solid var(--gold);
+  }
+  .strip::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0.85;
+    background-image: radial-gradient(0.35mm 0.35mm at 12% 30%, #fff, transparent 70%), radial-gradient(0.3mm 0.3mm at 80% 22%, #fff, transparent 70%),
+      radial-gradient(0.4mm 0.4mm at 44% 70%, #ffecc8, transparent 70%), radial-gradient(0.3mm 0.3mm at 92% 76%, #fff, transparent 70%);
+    background-size: 26mm 14mm; }
+  .eyebrow { margin: 0; font-size: 6.5pt; letter-spacing: 0.22em; font-weight: 700; color: var(--gold-hi); }
+  .strip h1 { margin: 0.8mm 0 0; font-family: var(--serif); font-weight: 900; font-size: 19pt; line-height: 1.2; }
+  .strip p.sub { margin: 0.5mm 0 0; font-size: 8.5pt; color: #d9cdf3; letter-spacing: 0.06em; }
+  .main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 4.5mm 7mm 3.5mm; text-align: center; }
+  .mission { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 12.5pt; line-height: 1.35; color: var(--night); }
+  .qr { margin: 4mm 0 0; padding: 2mm; border: 0.9mm solid var(--gold); border-radius: 4mm; box-shadow: 0 0 0 0.5mm #fff, 0 0 0 1.1mm var(--night); }
+  .qr img { display: block; width: 50mm; height: 50mm; }
+  .place { margin: 4mm 0 0; font-weight: 800; font-size: 10pt; color: var(--red); }
+  .note { margin: 1mm 0 0; font-size: 8.4pt; line-height: 1.5; color: var(--muted); }
+  .note.lead { color: var(--red); font-weight: 700; font-size: 9pt; }
+  .url { margin-top: auto; font-size: 5.8pt; color: var(--muted); letter-spacing: 0.02em; }
+</style>
+</head>
+<body>
+
+<section class="card" id="00-start">
+  <img class="kv" src="../assets/kv-title.webp" alt="">
+  <div class="strip"><p class="eyebrow">W.S.C 위대한 만남</p><h1>미션 시작</h1><p class="sub">WORLD SCIENCE CONGRESS 2026</p></div>
+  <div class="main">
+    <p class="mission">사라진 5개의 시크릿 코드를 찾아라</p>
+    <div class="qr"><img src="qr/start.png" alt=""></div>
+    <p class="note lead">QR을 찍고 5곳의 연구실에서 코드를 모아<br>세계과학회의 입장코드를 완성하세요</p>
+    <p class="url">https://153nsm.github.io/test/wsc/</p>
+  </div>
+</section>
+
+<section class="card" id="01-jang-G">
+  <img class="kv" src="../assets/kv-title.webp" alt="">
+  <div class="strip"><p class="eyebrow">W.S.C 위대한 만남</p><h1>장영실 연구실</h1><p class="sub">앙부일구</p></div>
+  <div class="main">
+    <p class="mission">「그림자의 비밀」을 밝혀라</p>
+    <div class="qr"><img src="qr/jang.png" alt=""></div>
+    <p class="place">위치 · 앙부일구 전시품 앞</p>
+    <p class="note">QR을 찍고 문제를 맞히면 시크릿 코드를 받아요</p>
+    <p class="url">https://153nsm.github.io/test/wsc/?lab=jang</p>
+  </div>
+</section>
+
+<section class="card" id="02-kepler-R">
+  <img class="kv" src="../assets/kv-title.webp" alt="">
+  <div class="strip"><p class="eyebrow">W.S.C 위대한 만남</p><h1>케플러 연구실</h1><p class="sub">KEPLER LAB</p></div>
+  <div class="main">
+    <p class="mission">행성의 진짜 길을 찾아라</p>
+    <div class="qr"><img src="qr/kepler.png" alt=""></div>
+    <p class="place">위치 · 케플러 연구실</p>
+    <p class="note">QR을 찍고 문제를 맞히면 시크릿 코드를 받아요</p>
+    <p class="url">https://153nsm.github.io/test/wsc/?lab=kepler</p>
+  </div>
+</section>
+
+<section class="card" id="03-newton-E">
+  <img class="kv" src="../assets/kv-title.webp" alt="">
+  <div class="strip"><p class="eyebrow">W.S.C 위대한 만남</p><h1>뉴턴 연구실</h1><p class="sub">NEWTON LAB</p></div>
+  <div class="main">
+    <p class="mission">흰빛(백색광)에 숨은 너는 누구냐?</p>
+    <div class="qr"><img src="qr/newton.png" alt=""></div>
+    <p class="place">위치 · 피직스랩 프리즘 전시품 앞</p>
+    <p class="note">QR을 찍고 문제를 맞히면 시크릿 코드를 받아요</p>
+    <p class="url">https://153nsm.github.io/test/wsc/?lab=newton</p>
+  </div>
+</section>
+
+<section class="card" id="04-curie-A">
+  <img class="kv" src="../assets/kv-title.webp" alt="">
+  <div class="strip"><p class="eyebrow">W.S.C 위대한 만남</p><h1>마리 퀴리 연구실</h1><p class="sub">CURIE LAB</p></div>
+  <div class="main">
+    <p class="mission">보이지 않는 신호를 찾아라</p>
+    <div class="qr"><img src="qr/curie.png" alt=""></div>
+    <p class="place">위치 · 원자력 방사선 안전체험관 앞</p>
+    <p class="note">QR을 찍고 문제를 맞히면 시크릿 코드를 받아요</p>
+    <p class="url">https://153nsm.github.io/test/wsc/?lab=curie</p>
+  </div>
+</section>
+
+<section class="card" id="05-johnson-T">
+  <img class="kv" src="../assets/kv-title.webp" alt="">
+  <div class="strip"><p class="eyebrow">W.S.C 위대한 만남</p><h1>캐서린 존슨 연구실</h1><p class="sub">JOHNSON LAB</p></div>
+  <div class="main">
+    <p class="mission">우주로 가는 길을 찾아라</p>
+    <div class="qr"><img src="qr/johnson.png" alt=""></div>
+    <p class="place">위치 · 인공위성·로켓·우주선 궤도 전시품 앞</p>
+    <p class="note">QR을 찍고 문제를 맞히면 시크릿 코드를 받아요</p>
+    <p class="url">https://153nsm.github.io/test/wsc/?lab=johnson</p>
+  </div>
+</section>
+
+</body>
+</html>
