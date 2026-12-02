@@ -71,3 +71,14 @@ PDF에 글자 배정이 따로 없어 실린 순서대로 G·R·E·A·T를 붙�
   - QR 그림은 `wsc/tools/make_qr.py`가 `wsc/print/qr/`에 함께 만든다.
   - PDF는 `wsc/tools/make_reading.js`가 Playwright로 만든다. 본문 글꼴은 Noto Sans KR·Noto Serif KR(OFL)을
     로컬에 받아 PDF에 넣고, 글꼴 파일은 저장소에 싣지 않는다.
+
+## 행사 키비주얼 적용 (추가)
+
+받은 키비주얼 '위대한 만남 : 과학으로 만나다'(보랏빛 겨울 밤하늘, 별빛 금색, 분홍빛 은하수, 크리스마스 리본 진홍)를
+미션 화면·QR 카드·읽기자료에 함께 적용한다.
+
+- 키비주얼에서 제목(`assets/kv-title.webp`, 넓게 자른 `kv-title-wide.webp`)과 다섯 과학자 장면(`assets/kv-cast.webp`)을 잘라 쓴다.
+- 미션 화면: 머리·정답·완성 화면을 밤하늘과 별 무늬로, 코드 글자와 카메라 탭을 금색으로, 본부에 과학자 장면.
+  글꼴은 그대로 시스템 글꼴(외부 글꼴 없음)이고, 제목만 키비주얼 그림을 쓴다.
+- QR 카드도 HTML 원본(`print/cards.html`)으로 바꿔 읽기자료와 같은 방식·글꼴로 만든다. `make_qr.py`는 QR 그림만 만든다.
+
