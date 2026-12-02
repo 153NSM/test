@@ -6,18 +6,20 @@
 <title>위대한 만남 · 관람객 읽기자료</title>
 <!-- 인쇄용 원본. wsc/tools/make_reading.js가 이 파일을 A4 PDF(wsc-reading.pdf)로 만든다. -->
 <style>
-  /* 배치: A4 세로 한 장 = 연구실 하나. 위 남색 띠(연구실·미션) → 과학자 소개 → 이야기 → 과학 돋보기 → 관찰 미션 → 아래 QR 칸 */
+  /* 배치: A4 세로 한 장 = 연구실 하나. 위 밤하늘 띠(연구실·미션) → 과학자 소개 → 이야기 → 과학 돋보기 → 관찰 미션 → 아래 QR 칸 */
+  /* 행사 키비주얼 '위대한 만남 : 과학으로 만나다' — 보랏빛 겨울 밤하늘, 별빛 금색, 크리스마스 리본 진홍 */
   :root {
-    --navy: #0f1b3d;
-    --navy-2: #1c2a55;
+    --navy: #2b1a5c;        /* 밤하늘 */
+    --navy-2: #3a2a6e;
     --paper: #ffffff;
-    --ink: #1a2138;
-    --muted: #5a6480;
-    --line: #d8dde8;
+    --ink: #231a3d;
+    --muted: #6a5f85;
+    --line: #e3d9f0;
     --gold: #c8912a;
-    --gold-soft: #f7efdc;
-    --red: #b3263a;
-    --sky: #eef2fa;
+    --gold-hi: #f6d68a;
+    --gold-soft: #fbf3e0;
+    --red: #b0233a;
+    --sky: #f3edfb;         /* 라벤더 */
     --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     --serif: "Noto Serif KR", "AppleMyungjo", "Batang", serif;
   }
@@ -32,13 +34,22 @@
   @media print { html, body { background: none; } .page { margin: 0; } }
 
   /* 머리 띠 */
-  .band { background: var(--navy); color: #f4f1e6; padding: 11mm 14mm 9mm; display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: end; }
-  .eyebrow { margin: 0 0 2.5mm; font-size: 8.5pt; letter-spacing: 0.22em; font-weight: 700; color: var(--gold); }
+  .band {
+    position: relative; isolation: isolate; color: #f7f0ff; padding: 11mm 14mm 9mm; display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: end;
+    background: radial-gradient(110% 90% at 80% -10%, rgba(214,140,220,0.5), transparent 60%), radial-gradient(80% 80% at 0% 120%, rgba(120,80,190,0.5), transparent 65%), linear-gradient(180deg, #160f3d, #2b1a5c 55%, #45286f);
+    border-bottom: 1mm solid var(--gold);
+  }
+  .band::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0.9;
+    background-image: radial-gradient(0.4mm 0.4mm at 12% 22%, #fff, transparent 70%), radial-gradient(0.3mm 0.3mm at 76% 14%, #fff, transparent 70%),
+      radial-gradient(0.5mm 0.5mm at 44% 68%, #ffecc8, transparent 70%), radial-gradient(0.3mm 0.3mm at 90% 74%, #fff, transparent 70%),
+      radial-gradient(0.35mm 0.35mm at 28% 90%, #ffdcf0, transparent 70%), radial-gradient(0.3mm 0.3mm at 62% 38%, #fff, transparent 70%);
+    background-size: 34mm 22mm; }
+  .eyebrow { margin: 0 0 2.5mm; font-size: 8.5pt; letter-spacing: 0.22em; font-weight: 700; color: var(--gold-hi); }
   .band h1 { margin: 0; font-family: var(--serif); font-weight: 900; font-size: 27pt; line-height: 1.15; }
-  .band .mission { margin: 2.5mm 0 0; font-size: 13pt; font-weight: 500; color: #d7dbea; }
+  .band .mission { margin: 2.5mm 0 0; font-size: 13pt; font-weight: 500; color: #e6dcfa; }
   .slot { text-align: center; }
-  .slot b { display: grid; place-items: center; width: 22mm; height: 27mm; border-radius: 3.5mm; background: var(--navy-2); color: #6b78a6; font-size: 30pt; font-weight: 900; font-family: var(--sans); box-shadow: inset 0 0 0 0.4mm rgba(255,255,255,0.12); }
-  .slot small { display: block; margin-top: 1.5mm; font-size: 7.5pt; color: #b9c0d8; letter-spacing: 0.05em; }
+  .slot b { display: grid; place-items: center; width: 22mm; height: 27mm; border-radius: 3.5mm; background: rgba(58,42,110,0.8); color: #a597d6; font-size: 30pt; font-weight: 900; font-family: var(--sans); box-shadow: inset 0 0 0 0.4mm rgba(246,214,138,0.45); }
+  .slot small { display: block; margin-top: 1.5mm; font-size: 7.5pt; color: #d9cdf3; letter-spacing: 0.05em; }
 
   .body { padding: 7mm 14mm 0; display: flex; flex-direction: column; gap: 4.5mm; flex: 1; min-height: 0; }
   .body > * { flex-shrink: 0; }
@@ -83,27 +94,42 @@
   .steps li { display: grid; grid-template-columns: 7mm 1fr; gap: 3mm; align-items: start; font-size: 10.2pt; line-height: 1.55; counter-increment: s; }
   .steps li::before { content: counter(s); width: 7mm; height: 7mm; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 9.5pt; }
   .code-row { display: flex; gap: 2mm; justify-content: center; }
-  .code-row b { width: 11mm; height: 13.5mm; display: grid; place-items: center; border-radius: 2mm; background: var(--navy-2); color: #6b78a6; font-weight: 900; font-size: 15pt; }
+  .code-row b { width: 11mm; height: 13.5mm; display: grid; place-items: center; border-radius: 2mm; background: rgba(58,42,110,0.8); color: #a597d6; font-weight: 900; font-size: 15pt; box-shadow: inset 0 0 0 0.3mm rgba(246,214,138,0.45); }
+
+  /* 본부 페이지: 키비주얼 */
+  .kv-head { position: relative; background: #2b1a5c; border-bottom: 1mm solid var(--gold); }
+  .kv-head .title { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 255; }
+  .kv-head .codes { position: absolute; right: 9mm; bottom: 4mm; text-align: center; }
+  .kv-head .codes small { display: block; margin-top: 1mm; font-size: 7pt; color: #e6dcfa; }
+  #start .body { gap: 3.5mm; padding-top: 6mm; }
+  #start .prologue p { font-size: 10.1pt; line-height: 1.66; margin-bottom: 1.4mm; }
+  #start .cast li { padding: 2.5mm 2mm; }
+  .lead-row { display: grid; grid-template-columns: minmax(0, 1fr) 72mm; gap: 6mm; align-items: start; }
+  .cast-img { margin: 0; border-radius: 3mm; overflow: hidden; border: 0.5mm solid var(--gold); }
+  .cast-img img { display: block; width: 100%; height: auto; }
+  .cast-img figcaption { background: var(--navy); color: #e6dcfa; font-size: 7.2pt; text-align: center; padding: 1.4mm 2mm; }
+  .cast-img figcaption b { color: var(--gold-hi); }
 </style>
 </head>
 <body>
 
 <!-- ========== 0. 미션 본부 ========== -->
 <section class="page" id="start">
-  <div class="band">
-    <div>
-      <p class="eyebrow">WORLD SCIENCE CONGRESS 2026</p>
-      <h1>위대한 만남</h1>
-      <p class="mission">사라진 시크릿 코드를 찾아 세계과학회의 입장코드를 완성하라!</p>
-    </div>
-    <div class="slot"><div class="code-row"><b>?</b><b>?</b><b>?</b><b>?</b><b>?</b></div><small>입장코드 다섯 글자</small></div>
+  <div class="kv-head">
+    <img class="title" src="../assets/kv-title-wide.webp" alt="2026년 크리스마스, 과학과 사람을 잇는 특별한 시간 · 위대한 만남 : 과학으로 만나다">
   </div>
   <div class="body">
+    <div class="lead-row">
     <div class="prologue">
       <h3>프롤로그</h3>
       <p>2026년 크리스마스, 세계 최고의 과학자 다섯 명이 국립중앙과학관에 모였습니다. 장영실, 요하네스 케플러, 아이작 뉴턴, 마리 퀴리, 캐서린 존슨.</p>
       <p>그런데 세계과학회의가 시작되기 직전, 과학의 핵심 원리를 담은 다섯 개의 시크릿 코드가 사라졌습니다. 과학자들은 각자의 연구실로 흩어졌고, 여러분은 이제 과학자의 조교가 되어 비밀 코드를 찾아야 합니다.</p>
       <p>다섯 개의 코드를 모두 모으면 WORLD SCIENCE CONGRESS 본부의 최종 잠금장치가 열리고, 다섯 과학자의 위대한 만남이 이루어집니다.</p>
+    </div>
+    <figure class="cast-img">
+      <img src="../assets/kv-cast.webp" alt="크리스마스 밤 국립중앙과학관 앞에 모인 다섯 과학자">
+      <figcaption><b>W.S.C 위대한 만남</b> · 시대별 최고의 과학자를 만나는 방탈출 체험</figcaption>
+    </figure>
     </div>
     <div>
       <h3>다섯 과학자의 연구실</h3>
@@ -118,8 +144,7 @@
     <div>
       <h3>미션 방법</h3>
       <ol class="steps">
-        <li><span>아래 QR을 휴대폰 카메라로 찍어 미션 본부를 엽니다.</span></li>
-        <li><span>다섯 연구실을 원하는 순서로 찾아가 읽기자료를 읽고 QR을 찍어요. 미션 화면 맨 아래 <b>카메라 켜기</b>를 눌러도 돼요.</span></li>
+        <li><span>아래 QR로 미션 본부를 열고, 다섯 연구실을 원하는 순서로 찾아가 읽기자료를 읽고 QR을 찍어요. 미션 화면 맨 아래 <b>카메라 켜기</b>를 눌러도 돼요.</span></li>
         <li><span>문제를 맞히면 시크릿 코드 한 글자를 받아요. 틀려도 바로 다시 풀 수 있어요.</span></li>
         <li><span>안내데스크에서 모은 코드를 보여 주면 기념품을 받아요. 처음부터 끝까지 같은 휴대폰·같은 브라우저로 참여해 주세요.</span></li>
       </ol>
