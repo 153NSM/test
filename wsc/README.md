@@ -30,6 +30,17 @@
 
 문구나 주소를 바꾸면 다시 만듭니다: `pip install qrcode pillow` 후 `python3 wsc/tools/make_qr.py`
 
+## 관람객 읽기자료
+
+연구실 QR 옆에 함께 붙이는 A4 읽기자료 6장입니다: `reading/wsc-reading.pdf` (원본 `reading/index.html`)
+
+- 1쪽 미션 본부(프롤로그·다섯 과학자·미션 방법·기념품·시작 QR), 2~6쪽 과학자별 연구실
+- 과학자 페이지: 소개 → 연구실 이야기 → 과학 돋보기(문제를 풀 수 있는 배경지식) → 관찰 미션 → 오늘의 문제 + QR
+- 보기와 정답 번호는 싣지 않았습니다. QR을 찍어야 보기가 나옵니다.
+- 다시 만들기: `@fontsource/noto-sans-kr`, `@fontsource/noto-serif-kr`를 `npm pack`으로 받아 푼 뒤
+  `WSC_FONT_DIRS=<sans 폴더>/package:<serif 폴더>/package node wsc/tools/make_reading.js`
+  (QR 그림 `print/qr/*.png`는 `make_qr.py`가 만듭니다.)
+
 ## 안내데스크 운영
 
 1. 참가자 휴대폰의 미션 본부 화면에서 **시계가 움직이는지** 확인합니다. (캡처 화면은 시계가 멈춰 있음)

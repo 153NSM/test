@@ -1,7 +1,7 @@
 """스탬프 미션 인쇄용 QR 카드(A6, 300dpi) 6장과 묶음 PDF를 만든다.
 
 사용법: python3 wsc/tools/make_qr.py   (필요: pip install qrcode pillow)
-결과: wsc/print/*.png, wsc/print/wsc-qr-cards.pdf
+결과: wsc/print/*.png, wsc/print/wsc-qr-cards.pdf, wsc/print/qr/*.png(읽기자료용 QR)
 """
 import os
 import qrcode
@@ -82,8 +82,18 @@ def make_card(name, url, eyebrow, lab, title, place, note):
     return img
 
 
+def save_plain_qr(name, url):
+    # 읽기자료에 넣을 QR 그림(여백 포함 정사각형)
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=20, border=2)
+    qr.add_data(url)
+    qr.make(fit=True)
+    qr.make_image(fill_color="black", back_color="white").save(os.path.join(OUT, "qr", name + ".png"))
+
+
 def main():
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(os.path.join(OUT, "qr"), exist_ok=True)
+    for c in CARDS:
+        save_plain_qr(c[0].split("-")[1], c[1])  # start, jang, kepler, newton, curie, johnson
     pages = [make_card(*c) for c in CARDS]
     pages[0].save(os.path.join(OUT, "wsc-qr-cards.pdf"), save_all=True, append_images=pages[1:], resolution=300)
     print("saved", len(pages), "cards to", os.path.normpath(OUT))
