@@ -270,7 +270,7 @@ var WscCore = (function () {
     },
     {
       id: "kepler", letter: "R", scientist: "요하네스 케플러", lab: "KEPLER LAB", title: "행성의 진짜 길을 찾아라",
-      place: "케플러 연구실",
+      place: "천체관 입구(서측)",
       story: "케플러의 연구 기록에서 행성의 궤도 정보가 사라졌습니다. 태양 주위를 도는 행성의 진짜 길을 찾아야 합니다.",
       question: "케플러가 밝혀낸 행성의 실제 궤도는 무엇인가?",
       choices: ["완전한 원형 궤도", "길쭉한 타원형 궤도", "일정하지 않은 불규칙한 궤도"],
@@ -297,7 +297,7 @@ var WscCore = (function () {
     },
     {
       id: "johnson", letter: "T", scientist: "캐서린 존슨", lab: "JOHNSON LAB", title: "우주로 가는 길을 찾아라",
-      place: "인공위성·로켓·우주선 궤도 전시품 앞",
+      place: "천체관 입구(동측) 우주왕복선 앞",
       story: "아폴로 11호가 달 탐사를 시작합니다. 암스트롱 선장은 달을 탐사하고 안전하게 지구로 돌아와야만 합니다. 이를 위해 캐서린 존슨에게 맡겨진 중대한 임무를 확인하세요.",
       question: "우주선이 지구를 떠나 목적지에 도착하려면?",
       choices: ["지구는 둥그니까 아무 방향으로나 날아가도 된다.", "빠르게만 날아가면 된다.", "목적지에 맞는 정확한 경로를 계산해야 한다.", "우주에서 멈춘 뒤 방향을 바꾸면 된다."],
@@ -498,7 +498,7 @@ var WscCore = (function () {
   function remainingText() {
     var left = W.LABS.filter(function (l) { return !progress.found[l.id]; });
     if (!left.length) return "";
-    return "남은 연구실: " + left.map(function (l) { return l.scientist + "(" + l.place + ")"; }).join(", ");
+    return "남은 연구실: " + left.map(function (l) { return l.scientist + " · " + l.place; }).join(" / ");
   }
 
   // ---------- 본부 화면 ----------
