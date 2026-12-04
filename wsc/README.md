@@ -25,10 +25,10 @@
 |---|---|---|
 | `00-start.png` | 안내데스크·입구·미션 지도 | - |
 | `01-jang-G.png` | 앙부일구 전시품 앞 | G |
-| `02-kepler-R.png` | 케플러 연구실 (위치 미정) | R |
+| `02-kepler-R.png` | 천체관 입구(서측) · 케플러 제3법칙·태양계 행성 전시물 | R |
 | `03-newton-E.png` | 피직스랩 프리즘 전시품 앞 | E |
 | `04-curie-A.png` | 원자력 방사선 안전체험관 앞 | A |
-| `05-johnson-T.png` | 인공위성·로켓·우주선 궤도 전시품 앞 | T |
+| `05-johnson-T.png` | 천체관 입구(동측) · 우주왕복선 전시물 | T |
 
 **관람객 읽기자료** — `reading/wsc-reading.pdf` (A4 6쪽, 원본 `reading/index.html`)
 
