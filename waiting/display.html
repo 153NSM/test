@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대기 안내</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="board">
+<main>
+  <h1 class="center">대기 안내</h1>
+  <p id="error" class="error center" role="alert"></p>
+  <div id="programs"></div>
+  <div class="center">
+    <div class="qr"><img id="qr" alt="대기 접수 QR"></div>
+    <p>휴대폰으로 QR을 찍고 대기번호를 받으세요</p>
+    <p id="url" class="muted"></p>
+  </div>
+</main>
+<script src="vendor/qrcode.js"></script>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script>
+var url = new URL('index.html', location.href).href;
+var qr = qrcode(0, 'M');
+qr.addData(url);
+qr.make();
+document.getElementById('qr').src = qr.createDataURL(8, 8);
+document.getElementById('url').textContent = url;
+
+every(DEMO ? 2000 : 7000, async function () {
+  var error = document.getElementById('error');
+  try {
+    var data = await api('board');
+    document.getElementById('programs').replaceChildren(...data.programs.map(function (p) {
+      return el('section', { className: 'card center' },
+        el('h2', { textContent: p.name }),
+        el('div', { className: 'muted', textContent: '지금 입장' }),
+        el('div', { className: 'num', textContent: p.called.length ? p.called.join(' · ') : '-' }),
+        el('p', { textContent: '다음 ' + (p.next.join(', ') || '-') + ' · 대기 ' + p.waiting + '팀' }));
+    }));
+    error.textContent = '';
+  } catch (e) { error.textContent = message(e); }
+});
+</script>
+</body></html>
