@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대기 접수</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>대기 접수</h1>
+  <p id="error" class="error" role="alert"></p>
+  <form id="form" class="card" hidden>
+    <label for="program">체험</label><select id="program"></select>
+    <p id="info" class="muted"></p>
+    <label for="size">인원</label><select id="size"></select>
+    <label for="name">별명 (선택, 실명·전화번호는 적지 마세요)</label><input id="name" maxlength="12" autocomplete="off">
+    <p></p><button class="primary big" id="submit">대기번호 받기</button>
+  </form>
+  <section id="ticket" class="card center" hidden aria-live="polite">
+    <div id="pname" class="muted"></div>
+    <div id="number" class="num"></div>
+    <h2 id="state"></h2>
+    <p id="detail"></p>
+    <p><button id="sound">🔔 호출 알림 켜기</button></p>
+    <p class="muted">이 화면을 켜 두세요. 화면이 꺼지면 알림이 울리지 않을 수 있습니다.</p>
+    <p><button id="cancel">대기 취소</button> <button id="again" class="primary" hidden>다시 접수</button></p>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var mine = store.get('mine'), programs = [], audio = null, alerted = '';
+var clientId = store.get('client') || randomId();
+store.set('client', clientId);
+for (var i = 1; i <= 6; i++) $('size').append(el('option', { value: i, textContent: i + '명' }));
+
+function beep() {
+  if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
+  if (!audio) return;
+  [0, .5, 1].forEach(function (t) {
+    var o = audio.createOscillator();
+    o.frequency.value = 880;
+    o.connect(audio.destination);
+    o.start(audio.currentTime + t);
+    o.stop(audio.currentTime + t + .3);
+  });
+}
+$('sound').onclick = function () {
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  audio.resume();
+  this.textContent = '🔔 알림 켜짐';
+  beep();
+};
+
+var STATES = {
+  waiting: '대기 중', called: '지금 입장해 주세요!', done: '이용이 끝났습니다',
+  noshow: '호출 시간에 오시지 않아 마감되었습니다', cancelled: '취소되었습니다', expired: '지난 접수입니다'
+};
+function showTicket(t) {
+  $('form').hidden = true; $('ticket').hidden = false;
+  $('pname').textContent = t.programName + ' · ' + t.size + '명' + (t.name ? ' · ' + t.name : '');
+  $('number').textContent = t.number;
+  $('state').textContent = STATES[t.status];
+  $('detail').textContent = t.status !== 'waiting' ? (t.status === 'called' ? '직원에게 이 화면을 보여 주세요.' : '')
+    : t.ahead ? '내 앞에 ' + t.ahead + '팀 · 약 ' + t.estimate + '분' : '다음 차례입니다. 근처에서 기다려 주세요.';
+  var active = t.status === 'waiting' || t.status === 'called';
+  $('cancel').hidden = !active; $('again').hidden = active;
+  $('ticket').classList.toggle('called', t.status === 'called');
+  var key = t.id + ':' + t.calledAt;
+  if (t.status === 'called' && key !== alerted) { alerted = key; beep(); }
+}
+
+function showInfo() {
+  var p = programs.filter(function (x) { return x.id === $('program').value; })[0];
+  if (!p) return;
+  $('info').textContent = p.open ? '현재 대기 ' + p.waiting + '팀 · 약 ' + p.waiting * p.minutes + '분' : '접수를 잠시 멈췄습니다.';
+  $('submit').disabled = !p.open;
+}
+$('program').onchange = showInfo;
+
+async function refresh() {
+  try {
+    if (mine) showTicket((await api('ticket', mine)).ticket);
+    else {
+      programs = (await api('board')).programs;
+      var chosen = $('program').value || new URLSearchParams(location.search).get('p');
+      $('program').replaceChildren(...programs.map(function (p) { return el('option', { value: p.id, textContent: p.name }); }));
+      if (programs.some(function (p) { return p.id === chosen; })) $('program').value = chosen;
+      $('form').hidden = false; $('ticket').hidden = true;
+      showInfo();
+    }
+    $('error').textContent = '';
+  } catch (e) { $('error').textContent = message(e); }
+}
+
+$('form').onsubmit = async function (ev) {
+  ev.preventDefault();
+  $('submit').disabled = true;
+  try {
+    var r = await api('register', { programId: $('program').value, size: $('size').value, name: $('name').value, clientId: clientId });
+    mine = { id: r.ticket.id, token: r.token };
+    store.set('mine', mine);
+    showTicket(r.ticket);
+    $('error').textContent = '';
+  } catch (e) { $('error').textContent = message(e); $('submit').disabled = false; }
+};
+$('cancel').onclick = async function () {
+  if (!confirm('대기를 취소할까요? 번호는 다시 살릴 수 없습니다.')) return;
+  try { showTicket((await api('cancel', mine)).ticket); } catch (e) { $('error').textContent = message(e); }
+};
+$('again').onclick = function () { mine = null; store.set('mine', null); $('submit').disabled = false; refresh(); };
+
+every(DEMO ? 2000 : 15000, refresh);
+</script>
+</body></html>

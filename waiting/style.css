@@ -1,0 +1,32 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;background:#f3f5fa;color:#17213a;word-break:keep-all}
+main{max-width:520px;margin:0 auto;padding:16px}
+main.wide{max-width:900px}
+h1{font-size:1.4rem}
+.card{background:#fff;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 1px 4px #0001}
+button,input,select{font:inherit;padding:12px;border-radius:10px;border:1px solid #c6cde0;background:#fff;color:inherit}
+button{cursor:pointer}
+button.primary{background:#2447c6;border-color:#2447c6;color:#fff;font-weight:700}
+button.big{width:100%;font-size:1.2rem;padding:16px}
+button:disabled{opacity:.45;cursor:default}
+label{display:block;margin:10px 0 4px;font-weight:600}
+label+input,label+select{width:100%}
+.num{font-size:5rem;font-weight:800;text-align:center;line-height:1.1}
+.center{text-align:center}
+.muted{color:#66708a;font-size:.9rem}
+.error{color:#c02626;font-weight:600}
+.called{background:#ffdd57;animation:blink 1s ease-in-out 6 alternate}
+@keyframes blink{to{background:#ff9f1c}}
+.demo{background:#fff3c4;text-align:center;padding:6px;font-size:.85rem}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ticket{padding:8px 0;border-top:1px solid #e6e9f2}
+.ticket button{padding:6px 10px;font-size:.9rem}
+[hidden]{display:none!important}
+body.board{background:#101a3a;color:#fff}
+.board main{max-width:1200px}
+.board .card{background:#1b2858}
+.board .muted{color:#aab4d8}
+.board .num{font-size:9vw;color:#ffdd57}
+.qr{background:#fff;padding:14px;border-radius:12px;display:inline-block}
+.qr img{display:block;width:220px;height:220px}
+.demo{color:#17213a}

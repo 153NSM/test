@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대기 관리 (직원)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <h1>대기 관리 <span class="muted">직원용</span></h1>
+  <p id="error" class="error" role="alert"></p>
+  <form id="login" class="card">
+    <label for="pin">직원 비밀번호</label><input id="pin" type="password" autocomplete="current-password" required>
+    <p></p><button class="primary big">들어가기</button>
+  </form>
+  <div id="app" hidden>
+    <p><a href="display.html" target="_blank">안내 모니터 화면 열기</a></p>
+    <div id="programs"></div>
+    <details class="card">
+      <summary>체험 추가·설정</summary>
+      <form id="settings">
+        <label for="sid">대상</label><select id="sid"></select>
+        <label for="sname">체험 이름</label><input id="sname" maxlength="30" required>
+        <label for="smin">한 팀당 예상 시간(분)</label><input id="smin" type="number" min="1" max="240" value="10">
+        <label for="slimit">최대 대기 팀 수</label><input id="slimit" type="number" min="1" max="1000" value="200">
+        <label><input type="checkbox" id="sopen" checked> 접수 받기</label>
+        <p></p><button class="primary">저장</button>
+      </form>
+    </details>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var pin = '', programs = [], logged = false;
+try { pin = sessionStorage.getItem('waiting.pin') || ''; } catch (e) {}
+
+async function send(action, args) {
+  try {
+    await api(action, Object.assign({ pin: pin }, args));
+    $('error').textContent = '';
+    await refresh();
+    return true;
+  } catch (e) { $('error').textContent = message(e); return false; }
+}
+
+function button(label, onclick, primary) {
+  return el('button', { type: 'button', textContent: label, className: primary ? 'primary' : '', onclick: async function () {
+    this.disabled = true; // 두 번 눌러 두 팀이 호출되는 것을 막습니다.
+    await onclick();
+    this.disabled = false;
+  } });
+}
+
+var LABEL = { waiting: '대기', called: '호출 중', done: '입장 완료', noshow: '불참', cancelled: '취소' };
+function row(t) {
+  var set = function (status) { return function () { return send('setStatus', { id: t.id, status: status }); }; };
+  var buttons = t.status === 'called' ? [button('입장 완료', set('done'), true), button('다시 호출', set('called')), button('불참', set('noshow'))]
+    : t.status === 'waiting' ? [button('호출', set('called')), button('취소', set('cancelled'))]
+    : [button('대기로 되돌리기', set('waiting'))];
+  return el('div', { className: 'row ticket' },
+    el('span', {}, el('b', { textContent: t.number + '번 ' }), t.size + '명 ' + t.name + ' · ' + LABEL[t.status]),
+    el('span', {}, ...buttons));
+}
+
+function render() {
+  $('programs').replaceChildren(...programs.map(function (p) {
+    var by = function (s) { return p.tickets.filter(function (t) { return t.status === s; }); };
+    var closed = p.tickets.filter(function (t) { return t.status !== 'called' && t.status !== 'waiting'; });
+    var key = 'done-' + p.id, old = document.getElementById(key);
+    return el('section', { className: 'card' },
+      el('h2', { textContent: p.name + (p.open ? '' : ' (접수 중지)') }),
+      el('p', { textContent: '대기 ' + p.waiting + '팀 · 입장 완료 ' + by('done').length + '팀 · 불참 ' + by('noshow').length + '팀' }),
+      button('다음 팀 호출', function () { return send('callNext', { programId: p.id }); }, true),
+      ' ',
+      button('현장 접수 (휴대폰 없는 분)', function () {
+        var size = prompt('몇 명인가요?', '1');
+        if (size === null) return;
+        return send('walkIn', { programId: p.id, size: size, name: '현장' });
+      }),
+      ...by('called').map(row), ...by('waiting').map(row),
+      el('details', { id: key, open: !!(old && old.open) }, el('summary', { textContent: '지난 접수 ' + closed.length + '건' }), ...closed.map(row)));
+  }));
+  var chosen = $('sid').value;
+  $('sid').replaceChildren(el('option', { value: '', textContent: '새 체험 추가' }),
+    ...programs.map(function (p) { return el('option', { value: p.id, textContent: p.name }); }));
+  $('sid').value = chosen;
+}
+
+async function refresh() {
+  if (!pin) return;
+  try {
+    programs = (await api('list', { pin: pin })).programs;
+    logged = true;
+    try { sessionStorage.setItem('waiting.pin', pin); } catch (e) {}
+    $('login').hidden = true; $('app').hidden = false;
+    $('error').textContent = '';
+    render();
+  } catch (e) {
+    $('error').textContent = message(e);
+    if (!logged) pin = '';
+  }
+}
+
+$('login').onsubmit = function (ev) { ev.preventDefault(); pin = $('pin').value; refresh(); };
+$('sid').onchange = function () {
+  var p = programs.filter(function (x) { return x.id === $('sid').value; })[0];
+  $('sname').value = p ? p.name : '';
+  $('smin').value = p ? p.minutes : 10;
+  $('slimit').value = p ? p.limit : 200;
+  $('sopen').checked = p ? p.open : true;
+};
+$('settings').onsubmit = async function (ev) {
+  ev.preventDefault();
+  var isNew = !$('sid').value;
+  var ok = await send('saveProgram', { id: $('sid').value, name: $('sname').value, minutes: $('smin').value, limit: $('slimit').value, open: $('sopen').checked });
+  if (ok && isNew) { $('sname').value = ''; }
+};
+every(DEMO ? 2000 : 7000, refresh);
+</script>
+</body></html>
